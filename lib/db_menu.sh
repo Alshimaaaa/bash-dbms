@@ -55,7 +55,7 @@ connect_db(){
 
         echo "Connected to database: $name"
 
-        table_menu
+       # table_menu
     fi
 }
 
