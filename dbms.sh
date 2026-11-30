@@ -5,7 +5,7 @@
 source ./lib/common.sh
 source ./lib/db_menu.sh
 source ./lib/table_menu.sh
-type table_menu
+
 
 
 PS3="Select a number: "
