@@ -22,7 +22,7 @@ table_menu(){
                 ;;
 
             3)
-                echo "Drop Table selected"
+                drop_table
                 ;;
 
             4)
