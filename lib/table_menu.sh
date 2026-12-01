@@ -18,7 +18,7 @@ table_menu(){
                 ;;
 
             2)
-                echo "List Tables selected"
+                list_tables
                 ;;
 
             3)
@@ -127,6 +127,16 @@ create_table(){
 		echo "Table Created Successfully"
 	fi
 } 
+
+list_tables(){
+    if [[ -z "$(ls "$CURRENT_DB")" ]]
+    then
+        echo "No tables exist"
+    else
+        echo "Existing Tables:"
+        ls -1 "$CURRENT_DB" | grep '\.meta$' | cut -d. -f1
+    fi
+}
 
 
 

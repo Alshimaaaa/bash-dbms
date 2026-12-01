@@ -29,7 +29,7 @@ list_dbs(){
 
     else
         echo "Existing Databases:"
-        ls "$DB"
+        ls -1 "$DB"
     fi
 }
 
