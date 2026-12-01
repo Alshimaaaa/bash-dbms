@@ -1,7 +1,5 @@
 
 #!/bin/bash
-
-# Load project files
 source ./lib/common.sh
 source ./lib/db_menu.sh
 source ./lib/table_menu.sh

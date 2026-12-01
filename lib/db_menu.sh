@@ -1,4 +1,3 @@
-
 #!/bin/bash
 
 create_db(){
@@ -56,6 +55,7 @@ connect_db(){
         echo "Connected to database: $name"
 
        table_menu
+       CURRENT_DB=""
     fi
 }
 
