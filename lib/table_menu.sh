@@ -26,8 +26,9 @@ table_menu(){
                 ;;
 
             3)
-                echo "Drop Table selected"
-                ;;            
+                drop_table
+                ;;
+
             4)
                 insert_into_table
                 ;;
@@ -151,6 +152,37 @@ list_tables(){
         echo "Existing Tables:"
         ls -1 "$CURRENT_DB" | grep '\.meta$' | cut -d. -f1
     fi
+}
+drop_table(){
+    if [[ -z "$CURRENT_DB" || ! -d "$CURRENT_DB" ]]
+    then
+        echo "No database connected"
+        return
+    fi
+
+    read -r -p "Enter Table name (0 to cancel): " name
+
+    if [[ "$name" == "0" ]]
+    then
+        echo "Cancelled"
+        return
+    elif [[ -z "$name" ]]
+    then
+        echo "Name can't be empty"
+        return
+    elif ! is_valid_name "$name"
+    then
+        echo "Invalid table name"
+        return
+    elif [[ ! -f "$CURRENT_DB/$name.meta" ]]
+    then
+        echo "Table doesn't exist"
+        return
+    fi
+
+    rm "$CURRENT_DB/$name.meta" "$CURRENT_DB/$name.data"
+
+    echo "Table dropped successfully"
 }
 
 
