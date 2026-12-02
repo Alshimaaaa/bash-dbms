@@ -1,0 +1,62 @@
+
+database_gui_menu() {
+
+    while true
+    do
+        choice=$(zenity --list \
+            --title="Bash DBMS - Database Menu" \
+            --text="Choose an operation" \
+            --column="Database Operations" \
+            "Create Table" \
+            "List Tables" \
+            "Drop Table" \
+            "Insert Into Table" \
+            "Select From Table" \
+            "Delete From Table" \
+            "Update Table" \
+            "Back" \
+            --width=400 \
+            --height=450)
+
+        # user closed the window
+        if [[ $? -ne 0 ]]; then
+            break
+        fi
+
+        case "$choice" in
+
+            "Create Table")
+                create_table
+                ;;
+
+            "List Tables")
+                list_tables
+                ;;
+
+            "Drop Table")
+                drop_table
+                ;;
+
+            "Insert Into Table")
+                insert_into_table
+                ;;
+
+            "Select From Table")
+                select_from_table
+                ;;
+
+            "Delete From Table")
+                delete_from_table
+                ;;
+
+            "Update Table")
+                update_table
+                ;;
+
+            "Back")
+                break
+                ;;
+
+        esac
+    done
+}
