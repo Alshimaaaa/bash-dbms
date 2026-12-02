@@ -8,7 +8,11 @@ table_menu(){
         echo "1) Create Table"
         echo "2) List Tables"
         echo "3) Drop Table"
-        echo "4) Back to Main Menu"
+        echo "4) Insert into Table"
+        echo "5) Select From Table"
+        echo "6) Delete From Table"
+        echo "7) Update Table"
+        echo "8) Back to Main Menu"
 
         read -r -p "Choose an option: " choice
 
@@ -23,9 +27,20 @@ table_menu(){
 
             3)
                 echo "Drop Table selected"
-                ;;
-
+                ;;            
             4)
+                insert_into_table
+                ;;
+            5)
+                echo "Select From Table selected"
+                ;;
+            6)
+                echo "Delete From Table selected"
+                ;; 
+            7)
+                echo "Update Table selected"
+                ;;                              
+            8)
                 return
                 ;;
 
@@ -93,12 +108,12 @@ create_table(){
 			done
 			while true
 			do
-				read -rp "Enter column $i Data Type (int/string/float, 0 to cancel) : " dt
+				read -rp "Enter column $i Data Type (int/string, 0 to cancel) : " dt
 				if [[ "$dt" == "0" ]]
 				then 
 					echo "Cancelled"
 					return
-				# other datatypes??? // view types to user
+				
 				elif [[ "$dt" == "int" || "$dt" == "string" || "$dt" == "float" ]]
 				then break
 				else 
@@ -137,6 +152,75 @@ list_tables(){
         ls -1 "$CURRENT_DB" | grep '\.meta$' | cut -d. -f1
     fi
 }
+
+
+
+insert_into_table(){
+	if ! select_table
+		then return
+	fi
+	tab_meta="$CURRENT_DB/$CURRENT_TABLE.meta" 
+	tab_data="$CURRENT_DB/$CURRENT_TABLE.data"
+	col_data=""
+	col_num=0
+	cols_count=$(cat "$tab_meta" | wc -l)
+	for column in $(cat "$tab_meta")
+	do
+		col_num=$((col_num+1))
+		col_name=$(echo "$column" | cut -d: -f1)
+		col_dt=$(echo "$column" | cut -d: -f2)
+		col_pk=$(echo "$column" | cut -d: -f3)
+		while true
+		do
+			read -rp "Enter $col_name ($col_dt) value, (:q to cancel): " input
+			if [[ "$input" == ":q" ]]
+			then 
+				echo "Cancelled"
+				return
+			elif [[ -z "$input" ]]
+			then
+				echo "Value can't be empty"
+				continue
+			fi
+			if [[ "$col_dt" == "int" ]]
+			then
+				if [[ ! "$input" =~ ^-?[0-9]+$ ]]
+					then echo "Invalid Integer"
+					continue
+				fi	
+			fi
+			if [[ "$col_dt" == "string" ]] # sure??
+			then
+				if [[ "$input" =~ : ]]
+					then echo "Invalid String"
+					continue
+				fi	
+			fi
+			
+			if [[ "$col_pk" == "PK" ]]
+			then
+				exist=$(cut -d: -f"$col_num" "$tab_data" | grep -xF -- "$input")		
+				
+				if [[  -n "$exist" ]]
+					then echo "This pk already exist"
+					continue
+				fi
+			fi
+			break
+		done
+		if [[ "$cols_count" == "$col_num" ]]
+			then col_data+="$input"
+		else col_data+="$input:"
+		fi
+		
+	done
+	echo "$col_data" >> "$tab_data"
+	echo "Row Inserted Successfully"
+}
+
+
+
+
 
 
 

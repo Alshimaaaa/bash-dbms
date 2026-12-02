@@ -9,3 +9,25 @@ then return 0
 else return 1
 fi
 }
+
+select_table(){
+	CURRENT_TABLE=""
+	read -r -p "Enter Table name (0 to cancel): " tab_name
+	if [[ "$tab_name" == "0" ]]
+	then 
+		echo "Cancelled"
+		return 1
+	elif [[ -z "$tab_name" ]]
+	then
+		echo "Name can't be empty"
+		return 1
+	elif [[ ! -f "$CURRENT_DB/$tab_name.meta" ]]
+	then
+		echo "Table doesn't exist"
+		return 1
+	else
+		CURRENT_TABLE="$tab_name"
+		return 0
+	fi
+
+}
