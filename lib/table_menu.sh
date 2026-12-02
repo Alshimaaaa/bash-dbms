@@ -115,7 +115,7 @@ create_table(){
 					echo "Cancelled"
 					return
 				
-				elif [[ "$dt" == "int" || "$dt" == "string" || "$dt" == "float" ]]
+				elif [[ "$dt" == "int" || "$dt" == "string" ]]
 				then break
 				else 
 					echo "Invalid data type"
@@ -204,7 +204,12 @@ insert_into_table(){
 		col_pk=$(echo "$column" | cut -d: -f3)
 		while true
 		do
-			read -rp "Enter $col_name ($col_dt) value, (:q to cancel): " input
+			if [[ "$col_pk" == "PK" ]]
+			then
+				read -rp "Enter $col_name ($col_dt) $col_pk value, (:q to cancel): " input
+			else
+				read -rp "Enter $col_name ($col_dt) value, (:q to cancel): " input
+			fi
 			if [[ "$input" == ":q" ]]
 			then 
 				echo "Cancelled"
