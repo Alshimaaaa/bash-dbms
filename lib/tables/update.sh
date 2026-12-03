@@ -1,5 +1,5 @@
 #!/bin/bash
-# update table set _ = _ where _ = _
+# update table set _ = _ , _ = _ where _ = _
 update_table(){
 	if ! select_table
 		then return
@@ -16,6 +16,109 @@ update_table(){
 		cols_dt+=("$col_dt")
 		cols_pk+=("$col_pk")
 	done < "$tab_meta"
+	
+	# set
+	set_indexes=()
+	set_values=()
+	is_pk_chosen=0
+	while true
+	do
+	
+	set_index=-1
+	while true
+	do
+		read -r -p "Enter the column you want to update (:q to cancel): " set_column
+		if [[ "$set_column" == ":q" ]]
+		then echo "Cancelled"
+			return
+		fi
+       		for i in "${!cols_name[@]}"
+		do
+		    if [[ "$set_column" == "${cols_name[$i]}" ]]
+		    then
+			set_index=$i
+			break
+		    fi
+		done
+		if [[ $set_index -eq -1 ]]
+		then
+		    echo "Invalid column!"
+		    continue
+		fi
+		
+		is_chosen=0
+		for x in "${set_indexes[@]}"
+		do
+			if [[ "$x" -eq "$set_index" ]]
+			then
+				is_chosen=1
+				break
+			fi
+		done
+		if [[ $is_chosen -eq 1 ]]
+		then 
+			echo "Column $set_column is already chosen"
+			set_index=-1
+			continue
+		fi
+		break	
+	done
+
+	
+	while true
+	do
+		read -r -p "Enter the new value for ${cols_name[$set_index]} (${cols_dt[$set_index]}) (:q to cancel): " set_value
+		if [[ "$set_value" == ":q" ]]
+		then echo "Cancelled"
+			return
+		elif [[ -z "$set_value" ]]
+		then
+			echo "Value can't be empty"
+			continue
+		fi
+		if [[ "${cols_dt[$set_index]}" == "int" ]]
+		then
+			if [[ ! "$set_value" =~ ^-?[0-9]+$ ]]
+				then echo "Invalid Integer"
+				continue
+			fi
+		fi
+		if [[ "${cols_dt[$set_index]}" == "string" ]]
+		then
+			if [[ "$set_value" =~ : ]]
+				then echo "Invalid String"
+				continue
+			fi	
+		fi
+		if [[ "${cols_pk[$set_index]}" == "PK" ]]
+		then
+			exist=$(cut -d: -f"$((set_index+1))" "$tab_data" | grep -xF -- "$set_value")		
+			if [[  -n "$exist" ]]
+			then echo "This column ${cols_name[$set_index]} has a primary key and this pk already exist"
+				continue
+			fi
+
+		fi
+		break
+	done
+	if [[ "${cols_pk[$set_index]}" == "PK" ]]
+	then
+		is_pk_chosen=1
+	fi
+	set_indexes+=("$set_index")
+	set_values+=("$set_value")
+	
+	if [[ ${#set_indexes[@]} -eq ${#cols_name[@]} ]]
+	then break
+	fi
+	
+	read -r -p "Update another column? (y = yes, anything else = no): " extra
+	if [[ $extra == "y" || $extra == "Y" ]]
+	then continue
+	else break
+	fi
+	done
+	
 	
 	# where
 	read -r -p "Do you want to update all records without a WHERE condition? (y = yes, anything else = no): " upd_all
@@ -39,7 +142,6 @@ update_table(){
 			then echo "Cancelled"
 				return
 			fi
-	       		where_column="${where_column//[[:space:]]/}"
 	       		
 	       		for i in "${!cols_name[@]}"
 			do
@@ -57,122 +159,67 @@ update_table(){
 			fi
 			break
 		done
-		
-		read -r -p "Enter value to search for: " where_value
-	fi
-	
-	# no of rows
-	rows_no=0
-	while IFS= read -r row
-	do
-		IFS=: read -r -a values <<< "$row"
-
-		if [[ $where_index -eq -1 || "${values[$where_index]}" == "$where_value" ]]
-		then
-		    ((rows_no++))
-		fi
-	done < "$tab_data"
-	
-	if [[ $rows_no -gt 0 ]]
-	then
-		echo "$rows_no record(s) will get updated."
-	else
-		echo "No matching records found."
-		return
-	fi
-	
-	# set
-	set_index=-1
-	
-	while true
-	do
-		read -r -p "Enter the column you want to update (:q to cancel): " set_column
-		if [[ "$set_column" == ":q" ]]
-		then echo "Cancelled"
-			return
-		fi
-       		for i in "${!cols_name[@]}"
+		while true
 		do
-		    if [[ "$set_column" == "${cols_name[$i]}" ]]
-		    then
-			set_index=$i
-			break
-		    fi
-		done
-		if [[ $set_index -eq -1 ]]
-		then
-		    echo "Invalid column!"
-		    continue
-		fi
-		break	
-	done
-	
-	if [[ "${cols_pk[$set_index]}" == "PK" && "$rows_no" -gt 1 ]]
-		then echo "This column has a primary key and can't set same pk for $rows_no records"
-		return
-	fi
-	while true
-	do
-		read -r -p "Enter the new value for ${cols_name[$set_index]} (${cols_dt[$set_index]}), (:q to cancel): " set_value
-		if [[ "$set_value" == ":q" ]]
-		then echo "Cancelled"
-			return
-		elif [[ -z "$set_value" ]]
-		then
-			echo "Value can't be empty"
-			continue
-		fi
-		if [[ "${cols_dt[$set_index]}" == "int" ]]
-		then
-			if [[ ! "$set_value" =~ ^-?[0-9]+$ ]]
-				then echo "Invalid Integer"
-				continue
-			fi	
-		fi
-		if [[ "${cols_dt[$set_index]}" == "string" ]]
-		then
-			if [[ "$set_value" =~ : ]]
-				then echo "Invalid String"
-				continue
-			fi	
-		fi
-		if [[ "${cols_pk[$set_index]}" == "PK" ]]
-		then
-			exist=$(cut -d: -f"$((set_index+1))" "$tab_data" | grep -xF -- "$set_value")		
-			if [[  -n "$exist" ]]
-			then echo "This column has a primary key and this pk already exist"
+			read -r -p "Enter value to search for (:q to cancel): " where_value
+			if [[ "$where_value" == ":q" ]]
+			then echo "Cancelled"
+				return
+			elif [[ -z "$where_value" ]]
+			then
+				echo "Value can't be empty"
 				continue
 			fi
-
-		fi
-		break
-	done
+			break
+		done
+		
+	fi
 	
+
 	> "$temp_file"
+	rows_no=0
     	while IFS= read -r row
     	do
     		IFS=: read -r -a values <<< "$row"
 		if [[ $where_index -eq -1 || "${values[$where_index]}" == "$where_value" ]]
 		then
-		    values[$set_index]="$set_value"
-		    
-		    updated_row=${values[0]}
-		    for ((i=1; i< ${#values[@]}; i++))
-		    do
-		    	updated_row+=":${values[i]}"
-		    done
-		    
-		    echo "$updated_row" >> "$temp_file"
+			((rows_no++))
+			for x in "${!set_indexes[@]}"
+			do
+				values[${set_indexes[$x]}]="${set_values[$x]}"
+			done
+			updated_row=${values[0]}
+			for ((i=1; i< ${#values[@]}; i++))
+			do
+				updated_row+=":${values[$i]}"
+			done
+			echo "$updated_row" >> "$temp_file"
 		else
-		    echo "$row" >> "$temp_file"
+				echo "$row" >> "$temp_file"
 		fi
 
 	done < "$tab_data"
+	
+	
+
+	
+	
+	if [[ $rows_no -eq 0 ]]
+	then 
+		rm -f "$temp_file"
+		echo "No matching records found."
+		return
+	elif [[ $is_pk_chosen -eq 1 && $rows_no -gt 1 ]]
+		then echo "This column has a primary key and can't set same pk for $rows_no records"
+		rm -f "$temp_file"
+		return
+	fi
+	
 	mv "$temp_file" "$tab_data"
 	echo "$rows_no record(s) updated successfully."
 }
 	
-	
+
 	
 	
 	
