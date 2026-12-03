@@ -71,11 +71,16 @@ update_table(){
 		if [[ "$set_value" == ":q" ]]
 		then echo "Cancelled"
 			return
-		elif [[ -z "$set_value" ]]
+		elif [[ -z "$set_value" || "$set_value" == "NULL" ]]
 		then
-			echo "Value can't be empty"
-			continue
+			if [[ "${cols_pk[$set_index]}" == "PK" ]]
+				then echo "Primary key can't be NULL"
+				continue
+			fi
+			set_value="NULL"
+			break
 		fi
+		
 		if [[ "${cols_dt[$set_index]}" == "int" ]]
 		then
 			if [[ ! "$set_value" =~ ^-?[0-9]+$ ]]

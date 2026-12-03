@@ -26,10 +26,14 @@ insert_into_table(){
 			then 
 				echo "Cancelled"
 				return
-			elif [[ -z "$input" ]]
+			elif [[ -z "$input" || "$input" == "NULL" ]]
 			then
-				echo "Value can't be empty"
-				continue
+				if [[ "$col_pk" == "PK" ]]
+					then echo "Primary key can't be NULL"
+					continue
+				fi
+				input="NULL"
+				break
 			fi
 			if [[ "$col_dt" == "int" ]]
 			then
