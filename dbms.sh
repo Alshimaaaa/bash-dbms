@@ -3,7 +3,11 @@
 source ./lib/common.sh
 source ./lib/db_menu.sh
 source ./lib/table_menu.sh
-
+source ./lib/tables/ddl.sh
+source ./lib/tables/insert.sh
+source ./lib/tables/update.sh
+source ./lib/tables/select.sh
+source ./lib/tables/delete.sh
 
 
 PS3="Select a number: "

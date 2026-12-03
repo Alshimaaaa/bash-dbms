@@ -12,8 +12,8 @@ fi
 
 select_table(){
 	CURRENT_TABLE=""
-	read -r -p "Enter Table name (0 to cancel): " tab_name
-	if [[ "$tab_name" == "0" ]]
+	read -r -p "Enter Table name (:q to cancel): " tab_name
+	if [[ "$tab_name" == ":q" ]]
 	then 
 		echo "Cancelled"
 		return 1
