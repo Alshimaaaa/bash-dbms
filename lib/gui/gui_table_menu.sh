@@ -2,10 +2,10 @@
 gui_table_menu(){
     while true
     do
-    	choice=$(zenity --list --title="DB: $("$CURRENT_DB")" --text="Menu" --column="Option" "Create Table" "List Tables" "Drop Table" "Insert into Table" "Select From Table" "Delete From Table" "Update Table" "Back to Main Menu" --width=350 --height=350)
+    	choice=$(zenity --list --title="DB: $(basename "$CURRENT_DB")" --text="Menu" --column="Option" "Create Table" "List Tables" "Drop Table" "Insert into Table" "Select From Table" "Delete From Table" "Update Table" "Back to Main Menu" --width=350 --height=350)
 	fail=$?
 	if [[ $fail -ne 0 ]]
-	then exit 0
+	then return
 	fi
         case "$choice" in
             "Create Table")

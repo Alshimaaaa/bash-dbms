@@ -1,7 +1,6 @@
 #!/bin/bash
 
 gui_create_db(){
-	local db_name
 	db_name=$(zenity --entry --text="DB Name:" --width=350) || return
 	if ! is_valid_name "$db_name"
 	then
@@ -18,7 +17,6 @@ gui_create_db(){
 }
 
 gui_list_dbs(){
-	local dbs
 	dbs=$(ls -1 "$DB")
 	if [[ -z "$dbs" ]]
 	then
@@ -29,14 +27,13 @@ gui_list_dbs(){
 }
 
 gui_connect_db(){
-	local dbs
 	dbs=$(ls -1 "$DB")
 	if [[ -z "$dbs" ]]
 	then
 		zenity --info --text="No databases exist" --title="Databases"
 		return
 	fi
-	local name=$(ls -1 "$DB" | zenity --list --title="Connect" --text="Choose a db" --column="DB Name" --width=350 --height=350) || return
+	name=$(ls -1 "$DB" | zenity --list --title="Connect" --text="Choose a db" --column="DB Name" --width=350 --height=350) || return
 
 	if [[ -z "$name" ]]
 	then
@@ -50,14 +47,13 @@ gui_connect_db(){
 }
 
 gui_drop_db(){
-	local dbs
 	dbs=$(ls -1 "$DB")
 	if [[ -z "$dbs" ]]
 	then
 		zenity --info --text="No databases exist" --title="Databases"
 		return
 	fi
-	local name=$(ls -1 "$DB" | zenity --list --title="Drop" --text="Choose a db" --column="DB Name" --width=350 --height=350) || return
+	name=$(ls -1 "$DB" | zenity --list --title="Drop" --text="Choose a db" --column="DB Name" --width=350 --height=350) || return
 
 	if [[ -z "$name" ]]
 	then

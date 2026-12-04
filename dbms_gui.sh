@@ -1,7 +1,9 @@
 #!/bin/bash
 DIR="$(cd "$(dirname "$0")" && pwd)"
+
 source "$DIR/lib/common.sh"
 source "$DIR/lib/gui/gui_db.sh"
+source "$DIR/lib/gui/gui_common.sh"
 source "$DIR/lib/gui/gui_table_menu.sh"
 source "$DIR/lib/gui/tables/gui_ddl.sh"
 source "$DIR/lib/gui/tables/gui_insert.sh"
