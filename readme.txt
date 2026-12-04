@@ -1,1 +1,2 @@
-bash project
+testing github via vm
+Edited from the VM
