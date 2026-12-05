@@ -119,7 +119,57 @@ sql_create_table(){
         return 1
     fi
 
-    printf '%s' "$meta" > "$CURRENT_DB/$name.meta"
+    # Write metadata to a temporary file first
+    local temp_meta="$CURRENT_DB/$name.meta.tmp.$$"
+    printf '%s' "$meta" > "$temp_meta"
+
+    # AWK checks the metadata before the table is created
+    awk -F: '
+        BEGIN{
+            count = 0
+            pk_count = 0
+            error = 0
+        }
+
+        {
+            if(NF < 2 || NF > 3)
+                error = 1
+
+            if($1 == "" || ($2 != "int" && $2 != "string"))
+                error = 1
+
+            for(i=1; i<=count; i++){
+                if(tolower(names[i]) == tolower($1))
+                    error = 1
+            }
+
+            count++
+            names[count] = $1
+
+            if($3 == "PK")
+                pk_count++
+            else if($3 != "")
+                error = 1
+        }
+
+        END{
+            if(count == 0 || pk_count > 1)
+                error = 1
+
+            if(error == 1)
+                exit 1
+        }
+
+    ' "$temp_meta"
+
+    if [[ $? -ne 0 ]]
+    then
+        rm -f "$temp_meta"
+        err "Invalid table metadata"
+        return 1
+    fi
+
+    mv "$temp_meta" "$CURRENT_DB/$name.meta" || return 1
     : > "$CURRENT_DB/$name.data"
     echo "Query OK, table '$name' created"
 }
@@ -146,31 +196,42 @@ sql_show_tables(){
         err "No database selected. Use: USE <db_name>;"
         return 1
     fi
-    HEAD=("Tables_in_$CURRENT_DB_NAME")
-    CELLS=()
-    local f
-    for f in "$CURRENT_DB"/*.meta
-    do
-        [[ -e "$f" ]] || continue
-        f="${f##*/}"
-        CELLS+=("${f%.meta}")
-    done
-    if [[ ${#CELLS[@]} -eq 0 ]]
+
+    local files=("$CURRENT_DB"/*.meta)
+
+    if [[ ! -e "${files[0]}" ]]
     then
         echo "No tables exist"
-    else
-        print_table
+        return 0
     fi
+
+    # AWK gets the table name from each metadata filename
+    printf '%s\n' "${files[@]}" | awk -F/ '
+        BEGIN{
+            printf "%-25s\n", "Tables_in_database"
+            print "-------------------------"
+        }
+        {
+            name = $NF
+            gsub(/\.meta$/, "", name)
+            printf "%-25s\n", name
+        }
+    '
 }
 
 sql_describe(){
-    load_table "$1" || return 1
-    HEAD=("Column" "Type" "Key")
-    CELLS=()
-    local i
-    for ((i=0; i<NCOL; i++))
-    do
-        CELLS+=("${COLS[i]}" "${TYPES[i]}" "${PKS[i]}")
-    done
-    print_table
+    local name="$1"
+
+    load_table "$name" || return 1
+
+    # AWK reads the metadata and displays column information
+    awk -F: '
+        BEGIN{
+            printf "%-15s %-15s %-10s\n", "Column", "Type", "Key"
+            print "----------------------------------------"
+        }
+        {
+            printf "%-15s %-15s %-10s\n", $1, $2, $3
+        }
+    ' "$CURRENT_DB/$name.meta"
 }

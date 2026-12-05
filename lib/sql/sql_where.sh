@@ -1,5 +1,6 @@
 #!/bin/bash
-# sql_where.sh - WHERE condition parsing and row filtering
+# sql_where.sh - reads and validates the WHERE condition
+# AWK in SELECT, UPDATE, and DELETE checks the actual table rows.
 
 RE_COND="^($NAME_RE)[[:space:]]*(<=|>=|<>|!=|=|<|>)[[:space:]]*(.+)\$"
 
@@ -44,32 +45,3 @@ parse_where(){         # parse_where "id = 3"  (empty = no condition)
     return 0
 }
 
-row_matches(){         # uses F[] , returns 0 when the row passes the WHERE
-    [[ $W_IDX -lt 0 ]] && return 0
-    local v="${F[$W_IDX]}"
-    [[ "$v" == "NULL" ]] && return 1
-
-    if [[ "$W_TYPE" == "int" ]]
-    then
-        [[ "$v" =~ ^-?[0-9]+$ ]] || return 1
-        norm_int "$v"
-        local a="$NORM"
-        case "$W_OP" in
-            "=")  [[ $a -eq $W_VAL ]] ;;
-            "!=") [[ $a -ne $W_VAL ]] ;;
-            "<")  [[ $a -lt $W_VAL ]] ;;
-            ">")  [[ $a -gt $W_VAL ]] ;;
-            "<=") [[ $a -le $W_VAL ]] ;;
-            ">=") [[ $a -ge $W_VAL ]] ;;
-        esac
-    else
-        case "$W_OP" in
-            "=")  [[ "$v" == "$W_VAL" ]] ;;
-            "!=") [[ "$v" != "$W_VAL" ]] ;;
-            "<")  [[ "$v" < "$W_VAL" ]] ;;
-            ">")  [[ "$v" > "$W_VAL" ]] ;;
-            "<=") [[ "$v" < "$W_VAL" || "$v" == "$W_VAL" ]] ;;
-            ">=") [[ "$v" > "$W_VAL" || "$v" == "$W_VAL" ]] ;;
-        esac
-    fi
-}
